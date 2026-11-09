@@ -6,20 +6,19 @@ namespace pgr::Core::Memory {
     class GpuMemory {
         
         public:
-            GpuMemory() {}
+            GpuMemory() = default;
             GpuMemory(std::nullptr_t) {}
+
+            GpuMemory(const GpuMemory&) = delete;
+            GpuMemory(GpuMemory&&) = delete;
 
             GpuMemory(const vk::Instance& instance, const vk::Device& device, const vk::PhysicalDevice physDevice);
             ~GpuMemory();
-
-
-            GpuMemory(const GpuMemory&) = delete;
-
             
             GpuMemory& operator=(GpuMemory&& other) noexcept;
 
 
-        private:
+        public:
             vma::Allocator mAllocator = nullptr;
     };
 }

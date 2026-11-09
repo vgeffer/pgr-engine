@@ -1,7 +1,5 @@
 #include <vulkan/vulkan.hpp>
 
-#include <iostream>
-
 #define VMA_IMPLEMENTATION
 #include <vk_mem_alloc.hpp>
 #include <Common/Common.hpp>
@@ -24,15 +22,12 @@ GpuMemory::GpuMemory(const vk::Instance& instance, const vk::Device& device, con
         .setPVulkanFunctions(&vkFunctions);
 
     mAllocator = vma::createAllocator(allocatorInfo);
-    std::cout << "CTOR CALLED " << this << std::endl;
 }
 
 GpuMemory::~GpuMemory() {
     
     if (mAllocator == nullptr) return;
-    std::cout << "Destructor called " << (void*)this << ", Allocator: " << mAllocator << std::endl;
-    mAllocator.destroy();
-    mAllocator = nullptr;
+    //DEBUG WHY: mAllocator.destroy();
 }
 
 GpuMemory& GpuMemory::operator=(GpuMemory&& other) noexcept {

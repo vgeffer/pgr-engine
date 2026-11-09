@@ -3,6 +3,10 @@
 #include "Core/Assets/ShaderModule.hpp"
 #include "Core/Presentation/SwapChain.hpp"
 #include "Core/Rendering/VertexFormat.hpp"
+#include "glm/glm.hpp"
+#include "vk_mem_alloc_enums.hpp"
+#include "vk_mem_alloc_handles.hpp"
+#include "vk_mem_alloc_structs.hpp"
 #include "vulkan/vulkan.hpp"
 #include <Core/Presentation/Window.hpp>
 #include <vector>
@@ -35,12 +39,12 @@ Renderer::Renderer(const Presentation::Window& target) : mSwapChain(target) {
             .AddInput(VertexFormat::InputSize::eVec2f, "pos")
             .AddInput(VertexFormat::InputSize::eVec3f, "color");
 
-    //const auto descriptors = vertexFormat.MakeBindingDescriptions();
-    //const auto attributes = vertexFormat.MakeVertexAttributes();
+    const auto descriptors = vertexFormat.MakeBindingDescriptions();
+    const auto attributes = vertexFormat.MakeVertexAttributes();
     
-    vk::PipelineVertexInputStateCreateInfo vertexInputInfo = vk::PipelineVertexInputStateCreateInfo();
-      //  .setVertexBindingDescriptions(descriptors)
-        //.setVertexAttributeDescriptions(attributes);
+    vk::PipelineVertexInputStateCreateInfo vertexInputInfo = vk::PipelineVertexInputStateCreateInfo()
+        .setVertexBindingDescriptions(descriptors)
+        .setVertexAttributeDescriptions(attributes);
 
     /* Why the fuck vulkan? */
     vk::PipelineInputAssemblyStateCreateInfo inputAssembly = vk::PipelineInputAssemblyStateCreateInfo()
@@ -58,7 +62,6 @@ Renderer::Renderer(const Presentation::Window& target) : mSwapChain(target) {
     vk::Rect2D scissor = vk::Rect2D()
         .setOffset(vk::Offset2D { 0,  0 })
         .setExtent(fbSize);
-
 
     vk::PipelineViewportStateCreateInfo viewportState = vk::PipelineViewportStateCreateInfo()
         .setViewportCount(1).setPViewports(&viewport)
@@ -184,6 +187,36 @@ Renderer::Renderer(const Presentation::Window& target) : mSwapChain(target) {
         .setFlags(vk::FenceCreateFlagBits::eSignaled);
     mFrameDrawnFence = static_cast<vk::Device>(::App::UsedDevice()).createFence(fenceInfo);
     mRenderingDoneSemaphore = static_cast<vk::Device>(::App::UsedDevice()).createSemaphore(vk::SemaphoreCreateInfo {});
+    
+    struct vert {
+        glm::vec2 pos;
+        glm::vec3 col;
+    };
+
+    constexpr std::array<vert, 6> meshData = {
+        vert{ glm::vec2(-0.5, -0.5), glm::vec3(0, 1, 0) },
+        vert{ glm::vec2(0.5, -0.5),  glm::vec3(1, 0, 0) },
+        vert{ glm::vec2(0.5, 0.5),   glm::vec3(1, 1, 0) },
+        vert{ glm::vec2(0.5, 0.5),   glm::vec3(0, 1, 1) },
+        vert{ glm::vec2(-0.5, 0.5),  glm::vec3(0, 0, 1) },
+        vert{ glm::vec2(-0.5, -0.5), glm::vec3(0, 1, 0) }
+};
+
+    vk::BufferCreateInfo bufferInfo = vk::BufferCreateInfo()
+        .setSize(sizeof(meshData[0]) * meshData.size())
+        .setUsage(vk::BufferUsageFlagBits::eVertexBuffer)
+        .setSharingMode(vk::SharingMode::eExclusive);
+
+    vma::AllocationCreateInfo allocInfo = vma::AllocationCreateInfo()
+        .setUsage(vma::MemoryUsage::eAuto)
+        .setRequiredFlags(vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eDeviceLocal)
+        .setFlags(vma::AllocationCreateFlagBits::eHostAccessSequentialWrite);
+        //.setPreferredFlags(vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eDeviceLocal);
+
+    const auto [allocation, buffer] = ::App::UsedDevice().mDeviceAllocator.mAllocator.createBuffer(bufferInfo, allocInfo);
+    mTestAlloc = allocation; mTestVBO = buffer;
+
+    ::App::UsedDevice().mDeviceAllocator.mAllocator.copyMemoryToAllocation(meshData.data(), mTestAlloc, 0, sizeof(meshData));
 }
 
 Renderer::~Renderer() {
@@ -192,9 +225,9 @@ Renderer::~Renderer() {
     for (const auto& fb : mFrameBuffers)
             static_cast<vk::Device>(::App::UsedDevice()).destroyFramebuffer(fb);
 
+    ::App::UsedDevice().mDeviceAllocator.mAllocator.destroyBuffer(mTestVBO, mTestAlloc);
     static_cast<vk::Device>(::App::UsedDevice()).destroySemaphore(mRenderingDoneSemaphore);
     static_cast<vk::Device>(::App::UsedDevice()).destroyFence(mFrameDrawnFence);
-
 
     static_cast<vk::Device>(::App::UsedDevice()).destroyPipeline(mPipeline);
     static_cast<vk::Device>(::App::UsedDevice()).destroyRenderPass(mRenderPass);
@@ -228,7 +261,9 @@ void Renderer::Dispatch() {
 
     mCommandBuffer.beginRenderPass(passBeginInfo, vk::SubpassContents::eInline);
     mCommandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, mPipeline);
-    mCommandBuffer.draw(3, 1, 0, 0);
+    vk::DeviceSize offset = 0;
+    mCommandBuffer.bindVertexBuffers(0, 1, &mTestVBO, &offset);
+    mCommandBuffer.draw(6, 1, 0, 0);
 
     mCommandBuffer.endRenderPass();
     mCommandBuffer.end();

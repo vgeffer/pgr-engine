@@ -4,6 +4,7 @@
 ///
 #pragma once
 
+#include "vk_mem_alloc.hpp"
 #include "vulkan/vulkan.hpp"
 #include <Core/Rendering/Device.hpp>
 #include <Core/Presentation/SwapChain.hpp>
@@ -36,6 +37,9 @@ namespace pgr::Core::Rendering {
 
             vk::CommandPool mCommandPool;
             vk::CommandBuffer mCommandBuffer;
+
+            vk::Buffer mTestVBO;
+            vma::Allocation mTestAlloc;
 
             std::vector<vk::Framebuffer> mFrameBuffers; //TODO: Move to Swapchain?
     };
