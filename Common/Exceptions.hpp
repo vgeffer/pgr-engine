@@ -29,10 +29,14 @@ namespace pgr::Common::Exceptions {
         };
     }
     
+    MAKE_ERROR(VulkanUnavailableError);
     MAKE_ERROR(InstanceExistsError);
-    MAKE_ERROR(IOError);
+    MAKE_ERROR(AlreadyInUseError);
+    MAKE_ERROR(InvalidUsageError);
     MAKE_ERROR(NotFoundError);
+    MAKE_ERROR(IOError);
 
     MAKE_MESSAGE(AppReloadMesage);
-    MAKE_MESSAGE(WindowReloadMessage); 
+    MAKE_MESSAGE(WindowReloadMessage);
+    MAKE_MESSAGE(SwapChainRebuildMessage);
 }

@@ -49,9 +49,7 @@ find_package(Vulkan 1.4 REQUIRED COMPONENTS glslc)
 # Project: Engine lib 
 add_library(engine SHARED
     "App/Application.hpp"
-    "App/AppManifest.cpp"
     "App/Application.cpp"
-    "App/AppManifest.hpp"
     "Common/SystemMacros.hpp"
     "Common/Exceptions.hpp"
     "Common/Common.hpp"
