@@ -85,6 +85,7 @@ Application::~Application() {
 
 Application::Status Application::Start() {
     
+
     Application::Status ret = eOk;
 
     Core::Presentation::Window window = Core::Presentation::Window(mVkInstance, "Title", InitialVideoMode());
@@ -101,9 +102,14 @@ Application::Status Application::Start() {
         window.Destroy(mVkInstance);
         throw Common::Exceptions::NotFoundError("Device index " + std::to_string(devID) + "out of range!");
     }
-    mUsedDevice = Core::Rendering::Device::Select(mVkInstance, devices[devID]);
 
-    
+    try { mUsedDevice = Core::Rendering::Device::Select(mVkInstance, devices[devID]); }
+    catch(std::runtime_error& e) {
+        window.Destroy(mVkInstance);
+        throw e; /* Rethrow any error that occurred */
+    }
+
+    /* Device and window are fully valid here */
 
     while (true) {
         /* Setup timekeeping */

@@ -85,6 +85,21 @@ std::vector<GPU> Device::EnumerateAvailable(const vk::Instance& instance, const 
         /* Device filtering: */
         /* 1. Queues */    if (!dev.IsComplete()) continue;
         /* 2. Swapchain */ if (!Presentation::SwapChain::IsSupportedByDevice(dev)) continue;
+        
+        /* 3. Extension support */
+        u32 extsFound = 0;
+        for (const auto& ext : vkDev.enumerateDeviceExtensionProperties()) {
+            for (const auto& name : devExtensions) {
+                if (strcmp(ext.extensionName, name) == 0) {
+                    ++extsFound;
+                    break;
+                }
+            } 
+        }
+        
+        if (extsFound != devExtensions.size())
+            continue; // Device unsuitable
+        
 
         /* Device rating: */ 
         /* 1.  Type */  if (props.deviceType == vk::PhysicalDeviceType::eDiscreteGpu)          dev.Score += 10;
