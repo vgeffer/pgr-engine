@@ -4,43 +4,47 @@
 ///
 #pragma once
 
-#include "vk_mem_alloc.hpp"
 #include "vulkan/vulkan.hpp"
 #include <Core/Rendering/Device.hpp>
 #include <Core/Presentation/SwapChain.hpp>
 #include <Core/Presentation/Window.hpp>
+#include <array>
 #include <vector>
 
 namespace pgr::Core::Rendering {
 
+    /* This is temporary struct - to be removed when proper way is written */
+    struct alignas(32) FrameData {
+        vk::Fence frameDoneFence;
+        vk::Semaphore imgAcqSemaphore;
+        vk::CommandBuffer cmdBuff;
+    };
+
     /* Device shall outlive this object - TODO: Should make base class system to signify this */
     class Renderer {
+        public:
+            static constexpr u32 kMaxFramesInFlight = 2;
+
         public:
           
             Renderer() = default;
             Renderer(const Presentation::Window& target);
-            ~Renderer();
-
-            /// @brief Draws the scene
+            ~Renderer() = default;
+            
+            bool RequestFrame();
             void Dispatch();
-
+            
+            void Destroy();
 
         private:
-            vk::RenderPass mRenderPass;
+
+            std::array<FrameData, kMaxFramesInFlight> mFrameStuctures;
+            std::vector<vk::Semaphore> mSubmitSemaphores;
+        
+            u32 mUsedFrameIdx = 0;
+            u32 mUsedImageIdx = 0;
+
             Presentation::SwapChain mSwapChain;
-
-            vk::PipelineLayout mLayout;
-            vk::Pipeline mPipeline;
-
-            vk::Fence mFrameDrawnFence;
-            vk::Semaphore mRenderingDoneSemaphore;
-
-            vk::CommandPool mCommandPool;
-            vk::CommandBuffer mCommandBuffer;
-
-            vk::Buffer mTestVBO;
-            vma::Allocation mTestAlloc;
-
-            std::vector<vk::Framebuffer> mFrameBuffers; //TODO: Move to Swapchain?
+            vk::CommandPool mCommandPool;         
     };
 }

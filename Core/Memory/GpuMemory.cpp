@@ -27,7 +27,8 @@ GpuMemory::GpuMemory(const vk::Instance& instance, const vk::Device& device, con
 GpuMemory::~GpuMemory() {
     
     if (mAllocator == nullptr) return;
-    //DEBUG WHY: mAllocator.destroy();
+    //DEBUG WHY: 
+    mAllocator.destroy();
 }
 
 GpuMemory& GpuMemory::operator=(GpuMemory&& other) noexcept {

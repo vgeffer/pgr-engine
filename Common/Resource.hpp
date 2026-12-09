@@ -54,26 +54,3 @@ namespace pgr::Common {
             std::string mSourcePath;
     };
 };
-
-
-
-/* Parsers for common vector types
-
-MAKE_JSON_PARSABLE(glm::vec3, [] (const utils::resource& res){
-    
-    return glm::vec3(
-        res.deserialize<float>("x", 0.0f),
-        res.deserialize<float>("y", 0.0f),
-        res.deserialize<float>("z", 0.0f)
-    ); 
-});
-
-MAKE_JSON_PARSABLE(glm::quat, [] (const utils::resource& res){
-    
-    /* Create quat from euler angles 
-    return glm::quat(glm::vec3(
-        res.deserialize<float>("p",0.0f),
-        res.deserialize<float>("y",0.0f),
-        res.deserialize<float>("r",0.0f)
-    )); 
-});*/

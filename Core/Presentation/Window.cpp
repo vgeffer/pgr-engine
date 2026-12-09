@@ -44,8 +44,8 @@ Window::Window(const vk::Instance& instance, const std::string& title, const Vid
 Window::~Window() {
  
     /* Just assert that proper cleanup was done */
-    assert(mVkSurface == nullptr); 
-    assert(mWindowHandle == nullptr);
+    assert(mVkSurface == nullptr    && "Window was not destroyed before it's destructor was called!"); 
+    assert(mWindowHandle == nullptr && "Window was not destroyed before it's destructor was called!");
 }
 
 void Window::Present() {
@@ -72,14 +72,14 @@ void Window::Destroy(const vk::Instance& instance) {
 
 std::vector<const char*> Window::RequiredVkExtensions() {
     
-    uint32_t count;
+    u32 count;
     const char** extensions = glfwGetRequiredInstanceExtensions(&count);
 
     if (count == 0 || extensions == nullptr)
         throw std::runtime_error("Unable to retrieve GLFW extensions");
 
     std::vector<const char*> out;
-    for (uint32_t i = 0; i < count; i++)
+    for (u32 i = 0; i < count; i++)
         out.emplace_back(extensions[i]);
 
     return out;
@@ -90,7 +90,7 @@ std::vector<const char*> Window::RequiredVkExtensions() {
 //    return mCursorState = state;
 //}
 
-std::pair<uint32_t, uint32_t> Window::Size() const {
+std::pair<u32, u32> Window::Size() const {
 
     int width, height;
     glfwGetFramebufferSize(mWindowHandle, &width, &height);

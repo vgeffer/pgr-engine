@@ -2,10 +2,9 @@
 
 /* Common files */
 #include "Exceptions.hpp"        // IWYU pragma: keep
-#include "SystemMacros.hpp"      // IWYU pragma: keep
+#include <Common/Private/SystemMacros.hpp> // IWYU pragma: keep
 #include <Common/Private/DebugMacros.hpp> // IWYU pragma: keep
 
-#include <cstdint>
 
 #define PGR_NORETURN    [[noreturn]]
 #define PGR_NODISCARD   [[nodiscard]]
@@ -14,23 +13,21 @@
 #define SELF std::remove_pointer<decltype(this)>::type
 
 /* Datatypes */
-using i8  = int8_t;
-using i16 = int16_t;
-using i32 = int32_t;
-using i64 = int64_t;
+using i8  = signed char;
+using i16 = signed short;
+using i32 = signed int;
+using i64 = signed long long;
 
-using u8  = uint8_t;
-using u16 = uint16_t;
-using u32 = uint32_t;
-using u64 = uint64_t;
+using u8  = unsigned char;
+using u16 = unsigned short;
+using u32 = unsigned int;
+using u64 = unsigned long long;
 
 namespace pgr::Common { 
-    static const struct {
-        const char Name[16];
-        const struct { 
-            const uint16_t Major;
-            const uint16_t Minor;
-            const uint16_t Patch;
-        } Version;
-    } EngineInfo { "PgrEngine", { 0, 1, 0 } };
+
+    constexpr static char EngineName[] = "PgrEngine\00";
+    constexpr static u16  EngineVersionMajor = 0;
+    constexpr static u16  EngineVersionMinor = 0;
+    constexpr static u16  EngineVersionPatch = 0;
+
 }

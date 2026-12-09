@@ -15,7 +15,11 @@ namespace pgr::Core::Memory {
             GpuMemory(const vk::Instance& instance, const vk::Device& device, const vk::PhysicalDevice physDevice);
             ~GpuMemory();
             
+
+            GpuMemory& operator=(const GpuMemory& other) = delete;
             GpuMemory& operator=(GpuMemory&& other) noexcept;
+
+            void Allocate();
 
 
         public:

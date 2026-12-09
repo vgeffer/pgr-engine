@@ -48,8 +48,8 @@ Application::Application(const AppManifest& manifest) {
         vk::ApplicationInfo appInfo = vk::ApplicationInfo()
             .setPApplicationName(manifest.Name)
             .setApplicationVersion(VK_MAKE_VERSION(manifest.Version.Major, manifest.Version.Minor, manifest.Version.Patch))
-            .setPEngineName(Common::EngineInfo.Name)
-            .setEngineVersion(VK_MAKE_VERSION(Common::EngineInfo.Version.Major, Common::EngineInfo.Version.Minor, Common::EngineInfo.Version.Patch))
+            .setPEngineName(Common::EngineName)
+            .setEngineVersion(VK_MAKE_VERSION(Common::EngineVersionMajor, Common::EngineVersionMinor, Common::EngineVersionPatch))
             .setApiVersion(VK_API_VERSION_1_4);
            
         vk::InstanceCreateInfo instanceInfo = vk::InstanceCreateInfo()
@@ -124,7 +124,7 @@ Application::Status Application::Start() {
                 mGlobalClock += elapsed;
 
                 /* 1. Try to acquire FrameBuffer to be rendered to */ 
-                //renderer.RequestFrame();
+                renderer.RequestFrame();
 
                 /* 2. Poll for OS events */
                 glfwPollEvents();

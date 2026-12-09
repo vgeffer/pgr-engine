@@ -2,6 +2,7 @@
 #include "Core/Presentation/SwapChain.hpp"
 #include "Core/Presentation/Window.hpp"
 #include "vulkan/vulkan.hpp"
+#include "vulkan/vulkan_core.h"
 #include <algorithm>
 #include <vector>
 #include <App/Application.hpp>
@@ -9,9 +10,15 @@
 
 using namespace pgr::Core::Rendering;
 
-Device::Device(const vk::Instance& instance, const PhysDevice& device) {
+constexpr std::array<const char*, 3> devExtensions { 
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME, 
+    VK_KHR_RAY_TRACING_PIPELINE_EXTENSION_NAME,
+    VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME
+};
+
+Device::Device(const vk::Instance& instance, const GPU& device) {
   
-    assert(device.IsComplete());
+    assert(device.IsComplete() && "Trying to initialize device that would not be suitable!");
     float queuePriority = 1.0f;
 
     /* TODO: extensible for more queues */
@@ -26,8 +33,7 @@ Device::Device(const vk::Instance& instance, const PhysDevice& device) {
         queueInfos.push_back(queueInfo);
     }
     
-    std::vector<const char*> devExtensions { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
-    std::vector<const char*> devLayers     { "VK_LAYER_KHRONOS_validation" };
+    std::array<const char*, 1> devLayers     { "VK_LAYER_KHRONOS_validation" };
     vk::PhysicalDeviceFeatures devFeatures;
 
     vk::DeviceCreateInfo devInfo = vk::DeviceCreateInfo()
@@ -47,15 +53,15 @@ Device::Device(const vk::Instance& instance, const PhysDevice& device) {
     mPresentQueue = mDevice.getQueue(device.PresentQueueFamily.value(), 0);
 }
 
-std::vector<PhysDevice> Device::EnumerateAvailable(const vk::Instance& instance, const Presentation::Window& window) {
+std::vector<GPU> Device::EnumerateAvailable(const vk::Instance& instance, const Presentation::Window& window) {
            
-    std::vector<PhysDevice> availableDevices;
+    std::vector<GPU> availableDevices;
     std::vector<vk::PhysicalDevice> instanceDevices = instance.enumeratePhysicalDevices();
     
     /* TODO: Move out to separate function */
     for (const auto& vkDev : instanceDevices) {
     
-        PhysDevice dev { vkDev, 0 };
+        GPU dev { vkDev, 0 };
 
         vk::PhysicalDeviceProperties           props      = vkDev.getProperties();
         vk::PhysicalDeviceFeatures             feats      = vkDev.getFeatures();
@@ -88,7 +94,7 @@ std::vector<PhysDevice> Device::EnumerateAvailable(const vk::Instance& instance,
         availableDevices.emplace_back(dev);
     }
 
-    auto comparator = [](const PhysDevice& a, const PhysDevice& b) { return a.Score > b.Score; };
+    auto comparator = [](const GPU& a, const GPU& b) { return a.Score > b.Score; };
     std::sort(availableDevices.begin(), availableDevices.end(), comparator);
 
     return availableDevices;

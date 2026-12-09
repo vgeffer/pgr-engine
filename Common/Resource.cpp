@@ -5,9 +5,8 @@
 
 #include <Common/Common.hpp>
 #include "Resource.hpp"
-#include "Common/Exceptions.hpp"
-#include "Common/Utils/algorithms.hpp"
-#include "nlohmann/json_fwd.hpp"
+#include <Common/Utils/Algorithms.hpp>
+#include <nlohmann/json_fwd.hpp>
 
 using namespace pgr::Common;
 

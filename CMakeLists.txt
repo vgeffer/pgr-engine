@@ -50,7 +50,7 @@ find_package(Vulkan 1.4 REQUIRED COMPONENTS glslc)
 add_library(engine SHARED
     "App/Application.hpp"
     "App/Application.cpp"
-    "Common/SystemMacros.hpp"
+    "Common/Private/SystemMacros.hpp"
     "Common/Exceptions.hpp"
     "Common/Common.hpp"
     "Common/Resource.cpp"

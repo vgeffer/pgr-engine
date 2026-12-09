@@ -25,7 +25,7 @@ namespace pgr::Core::Presentation {
         WindowMode Mode;
     };
     
-    class Window {
+    class Window final {
         public:
             Window() = default;
             Window(const vk::Instance& instance, const std::string& title, const VideoMode& mode);

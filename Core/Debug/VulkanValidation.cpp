@@ -56,7 +56,7 @@ using namespace pgr::Debug;
 VulkanValidation::~VulkanValidation() {
 
     /* Validation layers are cleaned before. here logging and other stuff should be taken care of */
-    assert(!mValidations);
+    assert(!mValidations && "Vulkan validations were not destroyed before the object destructor was called!");
 }
 
 bool VulkanValidation::IsAvailable() noexcept {

@@ -21,7 +21,7 @@
 
 namespace pgr::App {
 
-
+    /* TODO: Create a proper configuration system */
     struct AppManifest {
 
         enum PropertyBits : u32 {            
@@ -65,16 +65,25 @@ namespace pgr::App {
             PGRAPI PGR_NODISCARD Status Start();
 
             /* Static wrappers */
-            PGR_NODISCARD inline static const double&                  GlobalClock()  { assert(self); return self->mGlobalClock; }
+            PGR_NODISCARD inline static const double&                  GlobalClock()  { 
+                assert(self && "Calling application functions before application was initialized!"); 
+                return self->mGlobalClock; 
+            }
+
             //PGR_NODISCARD inline static const AppManifest*             Manifest()     { assert(self); return self->mManifest;    }
-            PGR_NODISCARD inline static const Core::Rendering::Device& UsedDevice()   { assert(self); return self->mUsedDevice;  }
+            
+            PGR_NODISCARD inline static const Core::Rendering::Device& UsedDevice()   { 
+                assert(self && "Calling application functions before application was initialized!"); 
+                return self->mUsedDevice;  
+            }
+            
             //PGR_NODISCARD inline static       Core::Caching::Cache&    Cache()        { assert(self); return self->mCache;       }
 
         protected:
             virtual int SelectDevice(const std::vector<Core::Rendering::GPU>& devices) noexcept;
 
             /* Initial settings */
-            virtual Core::Presentation::VideoMode          InitialVideoMode()   noexcept;
+            virtual Core::Presentation::VideoMode InitialVideoMode() noexcept;
           
         private:
             inline static Application* self = nullptr;
